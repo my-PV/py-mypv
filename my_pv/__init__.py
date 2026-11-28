@@ -209,6 +209,9 @@ class MyPVDevice(ABC):
                 self._device_config["data"].pop(key, None)
                 self._device_config["commands"].pop(key, None)
 
+        self._update_values(setup_values, data_values)
+        self._poll_count = 1
+
     @abstractmethod
     async def connect(self) -> bool:
         """Connect to my-PV device.

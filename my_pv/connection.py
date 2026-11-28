@@ -49,9 +49,33 @@ CLOUD_HOST = "api.my-pv.com"
 
 DONT_ENCODE = "-_.!~*'()"
 
+_RATE_LIMIT_RETRIES: Final = 10
+_RATE_LIMIT_DELAY: Final = 0.25
+
 
 class _MyPVRequestCancelledError(Exception):
     """my-PV request cancelled because a newer request replaces it."""
+
+
+def _retry_rate_limiting[T](
+    func: Callable[..., Coroutine[Any, Any, T]],
+) -> Callable[..., Coroutine[Any, Any, T]]:
+    """Retries a request while the device is rate limiting or briefly refusing connections."""
+
+    @functools.wraps(func)
+    async def wrapper(*args: Any, **kwargs: Any) -> T:
+        fails = 0
+        while True:
+            try:
+                return await func(*args, **kwargs)
+            except MyPVTooManyRequestsError:
+                logger.debug("Device is rate limiting, retrying")
+                fails += 1
+                if fails >= _RATE_LIMIT_RETRIES:
+                    raise
+                await asyncio.sleep(_RATE_LIMIT_DELAY)
+
+    return wrapper
 
 
 class MyPVConnection(ABC):
@@ -126,9 +150,9 @@ def _handle_rate_limiting[T](
                 except MyPVTooManyRequestsError:
                     logger.debug("Device is rate limiting, retrying")
                     fails += 1
-                    if fails >= 10:
+                    if fails >= _RATE_LIMIT_RETRIES:
                         raise
-                    await asyncio.sleep(0.25)
+                    await asyncio.sleep(_RATE_LIMIT_DELAY)
 
     return wrapper
 
@@ -235,6 +259,7 @@ class MyPVHTTPConnection(MyPVConnection):
             kwargs["headers"] = self._headers
         return kwargs
 
+    @_retry_rate_limiting
     async def _auth(self, session: ClientSession) -> bool:
         """The older HTTP only firmware doesn't yet support authentication."""
         auth_url = urlunsplit([self._PROTOCOL, self._host, "/auth.jsn", None, None])
@@ -262,6 +287,50 @@ class MyPVHTTPConnection(MyPVConnection):
 
         return True
 
+    @_retry_rate_limiting
+    async def _fetch_mypv_dev(
+        self, session: ClientSession, url: str
+    ) -> dict[str, Any] | None:
+        """Fetches the device identification JSON."""
+        logger.debug("GET %s", url)
+
+        try:
+            async with session.get(url, **self._request_kwargs()) as response:
+                response_body = await response.text()
+
+                if response.status == 429:
+                    logger.error(response.reason)
+                    raise MyPVTooManyRequestsError(response.reason)
+
+                response_json: dict[str, Any] = {}
+                if response.content_type == "application/json":
+                    response_json = json.loads(response_body)
+
+                if response.status != 200:
+                    logger.error(
+                        "Unexpected response %i %s: %s",
+                        response.status,
+                        response.reason,
+                        response_body,
+                    )
+                    return None
+
+                return response_json
+        except json.JSONDecodeError:
+            logger.exception(
+                "Invalid JSON for response status %i: %s",
+                response.status,
+                response_body,
+            )
+        except ClientConnectorError as exc:
+            if isinstance(exc.os_error, ConnectionRefusedError):
+                raise MyPVTooManyRequestsError from exc
+            logger.debug(exc)
+        except (ClientError, TimeoutError) as exc:
+            logger.debug(exc)
+
+        return None
+
     async def open(self) -> bool:
         """Opens the connection to the device."""
         # Close the existing connection if still open
@@ -274,20 +343,8 @@ class MyPVHTTPConnection(MyPVConnection):
         success = False
         try:
             session = self._get_session()
-            response = await session.get(mypv_dev_url, **self._request_kwargs())
-            response_body = await response.text()
-            response_json = {}
-            if response.content_type == "application/json":
-                response_json = json.loads(response_body)
-
-            if response.status != 200:
-                logger.error(
-                    "Unexpected response %i %s: %s",
-                    response.status,
-                    response.reason,
-                    response_body,
-                )
-            else:
+            response_json = await self._fetch_mypv_dev(session, mypv_dev_url)
+            if response_json is not None:
                 self._mypv_dev = response_json
 
                 if await self._auth(session):
@@ -299,14 +356,6 @@ class MyPVHTTPConnection(MyPVConnection):
                     )
 
                     success = True
-        except json.JSONDecodeError:
-            logger.exception(
-                "Invalid JSON for response status %i: %s",
-                response.status,
-                response_body,
-            )
-        except (ClientError, TimeoutError) as exc:
-            logger.debug(exc)
         finally:
             if success:
                 self._connected = True
@@ -395,22 +444,36 @@ class MyPVHTTPConnection(MyPVConnection):
         """Returns the mypv_dev details."""
         return self._mypv_dev
 
+    async def _read_get(self, url: str) -> dict[str, Any]:
+        """Performs a locked read GET and retries brief rate limiting unless a write is waiting."""
+        async with self._read_request_lock():
+            fails = 0
+            while True:
+                try:
+                    return await self._get(url)
+                except MyPVTooManyRequestsError:
+                    logger.debug("Device is rate limiting, retrying")
+                    fails += 1
+                    if fails >= _RATE_LIMIT_RETRIES or self._waiting_write_requests:
+                        raise
+                    await asyncio.sleep(_RATE_LIMIT_DELAY)
+                    if self._waiting_write_requests:
+                        raise MyPVTooManyRequestsError("Write waiting") from None
+
     async def fetch_setup(self) -> dict[str, Any] | None:
         """Retrieves the device setup."""
         if not self._setup_url:
             return None
 
-        async with self._read_request_lock():
-            return await self._get(self._setup_url)
+        return await self._read_get(self._setup_url)
 
     async def fetch_data(self) -> dict[str, Any] | None:
         """Retrieves the device data."""
         if not self._data_url:
             return None
 
-        async with self._read_request_lock():
-            data = await self._get(self._data_url)
-            return {key.lower(): value for key, value in data.items()}
+        data = await self._read_get(self._data_url)
+        return {key.lower(): value for key, value in data.items()}
 
     @_handle_rate_limiting
     async def set_setup_value(self, key: str, value: Any) -> dict[str, Any] | None:
@@ -454,6 +517,7 @@ class MyPVHTTPSConnection(MyPVHTTPConnection):
 
         self._password = password
 
+    @_retry_rate_limiting
     async def _auth(self, session: ClientSession) -> bool:
         auth_url = urlunsplit([self._PROTOCOL, self._host, "/auth.jsn", None, None])
 
