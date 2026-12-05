@@ -105,3 +105,25 @@ def test_deep_merge_deleted_value():
     dict2 = {"setup": {"bstmode": None}}
     configs._deep_merge(dict1, dict2)
     assert "bstmode" not in dict1["setup"]
+
+
+async def test_ac_elwa_e():
+    """Test the AC ELWA-E configuration.
+
+    The AC ELWA-E starts a manual boost through data.jsn instead of setup.jsn,
+    so the manual boost command is removed and boostactive is read only. The
+    AC ELWA 2 specific setup parameters inherited from 160.json don't apply.
+    """
+    device_config = await configs.read_config("1601240000000000")
+    assert device_config["name"] == "AC ELWA-E"
+    assert "bststrt" not in device_config["commands"]
+    assert "bststrt" not in device_config["data"]
+    assert device_config["data"]["boostactive"]["readonly"] is True
+    assert "command" not in device_config["data"]["boostactive"]
+    assert "compmode" not in device_config["setup"]
+    assert "mainmode" not in device_config["setup"]
+    assert device_config["data"]["status"]["options"]["3"] == "Standby"
+    assert device_config["setup"]["bstmode"]["options"] == {
+        "0": "Off",
+        "2": "Offline active",
+    }
