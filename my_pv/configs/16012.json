@@ -1,0 +1,75 @@
+{
+  "commands": {
+    "bststrt": null,
+    "check_fwupd": null,
+    "firmware_download": null,
+    "firmware_update": null
+  },
+  "data": {
+    "boostactive": {
+      "command": null,
+      "readonly": true
+    },
+    "boostpower": {
+      "name": "Boost Power",
+      "type": "number",
+      "unit": "W"
+    },
+    "bststrt": null,
+    "power": {
+      "name": "Heating Power",
+      "type": "number",
+      "unit": "W"
+    },
+    "status": {
+      "name": "Device Status",
+      "options": {
+        "1": "No connection",
+        "2": "Heat",
+        "20": "Legionella boost",
+        "201": "Error overtemperature fuse",
+        "202": "Error overtemperature",
+        "203": "Error device overheat",
+        "204": "Error hardware",
+        "205": "Error temperature sensor",
+        "21": "Device disabled",
+        "22": "Block active",
+        "3": "Standby",
+        "4": "Boost",
+        "5": "Heating finished",
+        "9": "Setup mode"
+      },
+      "type": "enumeration"
+    },
+    "tempchip": {
+      "advanced": true,
+      "name": "Device Temperature",
+      "type": "number",
+      "unit": "°C"
+    },
+    "ww1target": {
+      "divider": 10,
+      "name": "Target Temperature",
+      "type": "number",
+      "unit": "°C"
+    }
+  },
+  "setup": {
+    "bstmode": {
+      "name": "Boost Mode",
+      "options": {
+        "0": "Off",
+        "2": "Offline active"
+      },
+      "type": "enumeration"
+    },
+    "bsttemp": {
+      "max": 65,
+      "min": 35,
+      "name": "Boost Temperature",
+      "type": "number",
+      "unit": "°C"
+    },
+    "mainmode": null
+  }
+}
