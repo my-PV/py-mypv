@@ -1,0 +1,74 @@
+{
+  "commands": {
+    "bststrt": null
+  },
+  "data": {
+    "boostactive": {
+      "command": null,
+      "readonly": true
+    },
+    "boostpower": {
+      "name": "Boost Power",
+      "type": "number",
+      "unit": "W"
+    },
+    "bststrt": null,
+    "power": {
+      "name": "Heating Power",
+      "type": "number",
+      "unit": "W"
+    },
+    "status": {
+      "name": "Device Status",
+      "options": {
+        "1": "No connection",
+        "2": "Heat",
+        "3": "Standby",
+        "4": "Boost",
+        "5": "Heating finished",
+        "9": "Setup mode",
+        "20": "Legionella boost",
+        "21": "Device disabled",
+        "22": "Block active",
+        "201": "Error overtemperature fuse",
+        "202": "Error overtemperature",
+        "203": "Error device overheat",
+        "204": "Error hardware",
+        "205": "Error temperature sensor"
+      },
+      "type": "enumeration"
+    },
+    "tempchip": {
+      "advanced": true,
+      "name": "Chip Temperature",
+      "type": "number",
+      "unit": "°C"
+    },
+    "ww1target": {
+      "divider": 10,
+      "name": "Target Temperature",
+      "type": "number",
+      "unit": "°C"
+    }
+  },
+  "name": "AC ELWA-E",
+  "setup": {
+    "bstmode": {
+      "name": "Boost Mode",
+      "options": {
+        "0": "Off",
+        "2": "Offline active"
+      },
+      "type": "enumeration"
+    },
+    "bsttemp": {
+      "max": 65,
+      "min": 35,
+      "name": "Boost Temperature",
+      "type": "number",
+      "unit": "°C"
+    },
+    "compmode": null,
+    "mainmode": null
+  }
+}
