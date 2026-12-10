@@ -271,6 +271,15 @@ class MyPVDevice(ABC):
         return str(value) if value is not None else None
 
     @property
+    def supports_firmware_update(self) -> bool:
+        """True when the library can install firmware updates on this device.
+
+        Devices without firmware update support remove the firmware_update command
+        from their configuration.
+        """
+        return self.supports_command("firmware_update")
+
+    @property
     def firmware_update_available(self) -> bool:
         """Checks if there is new firmware available for the device."""
         if (
@@ -284,6 +293,9 @@ class MyPVDevice(ABC):
 
     async def update_firmware(self) -> bool:
         """Updates the firmware on the device."""
+        if not self.supports_firmware_update:
+            return False
+
         if self._get_data_value("upd_state") in [None, "0"]:
             # Nothing to update.
             return False
@@ -291,6 +303,12 @@ class MyPVDevice(ABC):
         if self._firmware_update_lock.locked():
             return False
 
+        if self.serial_number.startswith("200"):
+            return await self._update_firmware_ac_thor()
+
+        return await self._update_firmware_default()
+
+    async def _update_firmware_default(self) -> bool:
         async with self._firmware_update_lock:
             # Download firmware.
             if (
@@ -306,7 +324,7 @@ class MyPVDevice(ABC):
                 while True:
                     logger.debug(
                         "Downloading firmware %i%%",
-                        self.firmware_update_progress,
+                        self.firmware_update_progress or 0,
                     )
                     if self._get_data_value("upd_state") == "10":
                         logger.debug("Downloading finished")
@@ -354,17 +372,110 @@ class MyPVDevice(ABC):
                 ):  # A connection error is expected as the device will reboot during the firmware update.
                     await self.fetch_data()
 
+    async def _update_firmware_ac_thor(self) -> bool:
+        """Updates the AC•THOR Control MCU (application firmware).
+
+        Downloads the firmware when needed, waits for the download, starts the
+        installation and waits for the device to come back with upd_state 0.
+        """
+        async with self._firmware_update_lock:
+            target_version = self.latest_firmware_version
+
+            # Download firmware.
+            if self._get_data_value("upd_state") == "1":
+                if not self.supports_command("firmware_download"):
+                    return False
+                logger.info(
+                    "Downloading firmware %s (running %s)",
+                    target_version,
+                    self.firmware_version,
+                )
+                if not await self.send_command("firmware_download"):
+                    logger.error("Firmware download command failed")
+                    return False
+
+            # Wait for the download to be finished.
+            started = time.monotonic()
+            while (state := self._get_data_value("upd_state")) != "10":
+                elapsed = time.monotonic() - started
+                if state == "5":
+                    logger.error("Firmware download aborted")
+                    return False
+                if state == "1":
+                    if elapsed > 60:
+                        logger.error("Firmware download did not start")
+                        return False
+                elif state not in ("2", "3", "4"):
+                    logger.error("Unexpected firmware update state %s", state)
+                    return False
+                if elapsed > 15 * 60:
+                    logger.error("Firmware download timeout")
+                    return False
+
+                logger.debug(
+                    "Downloading firmware (state %s) %i%%",
+                    state,
+                    self.firmware_update_progress or 0,
+                )
+                await asyncio.sleep(1)
+                with contextlib.suppress(MyPVTooManyRequestsError):
+                    await self.fetch_data()
+
+            logger.debug("Firmware download finished")
+
+            # Install firmware.
+            if not self.supports_command("firmware_update"):
+                return False
+            logger.info("Installing firmware %s", target_version)
+            # The installation may already be running and rebooting the device.
+            with contextlib.suppress(MyPVConnectionError):
+                await self.send_command("firmware_update")
+
+            # Wait for the installation to be finished, the device reboots.
+            started = time.monotonic()
+            while True:
+                await asyncio.sleep(1)
+                if not self.connected:
+                    with contextlib.suppress(MyPVConnectionError):
+                        await self.connect()
+                with contextlib.suppress(MyPVConnectionError, MyPVTooManyRequestsError):
+                    await self.fetch_data()
+
+                state = self._get_data_value("upd_state")
+                if state == "0":
+                    logger.info(
+                        "Firmware update finished, running %s",
+                        self._get_data_value("fwversion") or self.firmware_version,
+                    )
+                    return True
+                if state == "5":
+                    logger.error("Firmware update failed")
+                    return False
+                if time.monotonic() - started > 10 * 60:
+                    logger.error("Firmware update timeout")
+                    return False
+                logger.debug(
+                    "Installing firmware %i%%", self.firmware_update_progress or 0
+                )
+
     @property
     def firmware_update_progress(self) -> int | None:
         """Returns the progress of the firmware update in percents, or None if no firmware update is active."""
-        if self._get_data_value("upd_state") != "3":
+        if self.serial_number.startswith("200"):
+            if self._get_data_value("upd_state") not in ("2", "3", "4", "10"):
+                return None
+        elif self._get_data_value("upd_state") != "3":
             return None
-        if self.supports_data("upd_percentage"):
-            value = self._get_data_value("upd_percentage")
-            return int(value) if value is not None else None
-        if self.supports_data("upd_pct"):
-            value = self._get_data_value("upd_pct")
-            return int(value) if value is not None else None
+        if (
+            self.supports_data("upd_percentage")
+            and (value := self._get_data_value("upd_percentage")) is not None
+        ):
+            return int(value)
+        if (
+            self.supports_data("upd_pct")
+            and (value := self._get_data_value("upd_pct")) is not None
+        ):
+            return int(value)
         return None
 
     @property
