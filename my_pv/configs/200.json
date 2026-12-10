@@ -42,10 +42,30 @@
     }
   },
   "setup": {
+    "bstmode": {
+      "name": "Boost Mode",
+      "options": {
+        "0": "Off",
+        "1": "On",
+        "3": "Relais"
+      },
+      "type": "enumeration"
+    },
+    "mainmode": {
+      "options": {
+        "1": "Hot water 3.5kW",
+        "2": "Hot water stratify",
+        "3": "Hot water 6kW",
+        "4": "Hot water + heatpump",
+        "5": "Hot water + space heating",
+        "6": "Space heating zone 1",
+        "7": "Hot water + PWM"
+      }
+    },
     "rh1_target": {
       "divider": 10,
-      "max": 95,
-      "min": 5,
+      "max": 65,
+      "min": 10,
       "name": "Target Temperature",
       "step": 0.1,
       "type": "number",

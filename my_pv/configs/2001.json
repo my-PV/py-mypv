@@ -1,0 +1,9 @@
+{
+  "data": {
+    "power_act": {
+      "name": "Heating Power",
+      "type": "number",
+      "unit": "W"
+    }
+  }
+}

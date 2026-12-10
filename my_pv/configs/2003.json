@@ -1,0 +1,29 @@
+{
+  "data": {
+    "power_ac9": {
+      "name": "Heating Power",
+      "type": "number",
+      "unit": "W"
+    }
+  },
+  "setup": {
+    "rh2_target": {
+      "divider": 10,
+      "max": 65,
+      "min": 10,
+      "name": "Target Temperature",
+      "step": 0.1,
+      "type": "number",
+      "unit": "°C"
+    },
+    "rh3_target": {
+      "divider": 10,
+      "max": 65,
+      "min": 10,
+      "name": "Target Temperature",
+      "step": 0.1,
+      "type": "number",
+      "unit": "°C"
+    }
+  }
+}
