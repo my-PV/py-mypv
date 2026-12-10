@@ -1,9 +1,44 @@
 {
+  "commands": {
+    "firmware_download": {
+      "firmware": ">=a0020000",
+      "name": "Download Firmware",
+      "type": "any"
+    },
+    "firmware_update": {
+      "firmware": ">=a0020000",
+      "name": "Firmware Update",
+      "type": "any"
+    }
+  },
   "data": {
+    "upd_files_left": {
+      "name": "Update Files Left",
+      "type": "number"
+    },
     "upd_pct": {
       "name": "Update Percentage",
       "type": "number",
       "unit": "%"
+    },
+    "upd_percentage": null,
+    "upd_state": {
+      "name": "Update Status",
+      "options": {
+        "0": "No Update Available",
+        "1": "Update Available",
+        "2": "Downloading Manifest",
+        "3": "Downloading Firmware",
+        "4": "Downloading Files",
+        "5": "Download Failed",
+        "6": null,
+        "7": null,
+        "8": null,
+        "9": null,
+        "10": "Installing Update",
+        "99": null
+      },
+      "type": "enumeration"
     }
   },
   "setup": {

@@ -14,12 +14,10 @@
       "type": "any"
     },
     "firmware_download": {
-      "firmware": ">=a0020000",
       "name": "Download Firmware",
       "type": "any"
     },
     "firmware_update": {
-      "firmware": ">=a0020000",
       "name": "Firmware Update",
       "type": "any"
     },
@@ -153,6 +151,11 @@
       "name": "Device Temperature",
       "type": "number",
       "unit": "°C"
+    },
+    "upd_percentage": {
+      "name": "Update Percentage",
+      "type": "number",
+      "unit": "%"
     },
     "upd_state": {
       "name": "Update Status",
