@@ -64,7 +64,9 @@ async def read_config(serial_number: str) -> dict[str, Any]:
     )
     device_config_file = device_prefix + ".json"
     config_files = ["000000.json"]
-    config_files.extend(device_prefix[:n] + ".json" for n in range(1, 7))
+    config_files.extend(
+        device_prefix[:n] + ".json" for n in range(1, len(device_prefix) + 1)
+    )
 
     config: dict[str, Any] | None = None
     used_config_files = []
