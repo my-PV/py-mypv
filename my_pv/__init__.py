@@ -75,6 +75,7 @@ _BOOST_SETUP_KEYS: Final[list[str]] = [
 
 _FW_VERSION_COMPARE_RE = re.compile("([<>=]*)[a-z]([0-9]*)")
 
+_AC_ELWA_E_CONFIG: Final = "16012"  # AC ELWA-E family, also used for emulation
 _SETUP_REFRESH_EVERY: Final = 6  # refresh setup values on every 6th poll
 
 
@@ -143,9 +144,6 @@ class MyPVDevice(ABC):
             mac_address = re.sub("[^0-9a-f]", "", mac_address)
             mac_address = ":".join(mac_address[i : i + 2] for i in range(0, 12, 2))
             self._mac_address = mac_address
-
-        if setup_values.get("compmode") not in (None, 0, 3):
-            raise MyPVDeviceNotSupportedError(self.serial_number)
 
         match setup_values.get("mainmode"):
             case 1 | 2 | 3:
@@ -513,11 +511,48 @@ class MyPVDevice(ABC):
 
         return False
 
-    async def _read_config(self) -> None:
+    async def _read_config(self, setup_values: dict[str, Any] | None = None) -> None:
+        """Reads the device configuration.
+
+        An AC ELWA 2 in compmode 1 or 2 emulates an AC ELWA-E and gets the AC ELWA-E
+        configuration.
+        """
         try:
-            self._device_config = await read_config(self.serial_number)
+            config = await read_config(self.serial_number)
+            if (
+                setup_values is not None
+                and self.serial_number.startswith("16015")
+                and setup_values.get("compmode") in (1, 2)
+            ):
+                config = self._emulation_config(
+                    await read_config(_AC_ELWA_E_CONFIG), config
+                )
         except FileNotFoundError as ex:
             raise MyPVDeviceNotSupportedError(self.serial_number) from ex
+        self._device_config = config
+
+    @staticmethod
+    def _emulation_config(
+        emulated: dict[str, Any], device: dict[str, Any]
+    ) -> dict[str, Any]:
+        """The emulated device API, with the settings that stay with the hardware.
+
+        The device keeps its AC ELWA 2 name, compmode stays available to switch
+        back, the target temperature stays settable (a real AC ELWA-E sets it with
+        a potentiometer) and firmware updates keep using the AC ELWA 2 update
+        process.
+        """
+        emulated["setup"]["compmode"] = device["setup"]["compmode"]
+        emulated["setup"]["ww1target"] = device["setup"]["ww1target"]
+        for section, keys in (
+            ("commands", ("check_fwupd", "firmware_download", "firmware_update")),
+            ("data", ("upd_percentage", "upd_state")),
+        ):
+            for key in keys:
+                if key in device[section]:
+                    emulated[section][key] = device[section][key]
+        emulated["name"] = device["name"]
+        return emulated
 
     def _update_values(
         self,
@@ -1000,11 +1035,6 @@ class MyPVLocalDevice(MyPVDevice):
                 if connection.mypv_dev:
                     self._serial_number = connection.mypv_dev["sn"]
                     self._firmware_version = connection.mypv_dev.get("fwversion")
-                    await self._read_config()
-                    if "name" in self._device_config:
-                        self._model = self._device_config["name"]
-                    else:
-                        self._model = connection.mypv_dev.get("device", "")
             except MyPVDeviceNotSupportedError:
                 await connection.close()
                 raise
@@ -1016,6 +1046,12 @@ class MyPVLocalDevice(MyPVDevice):
             if not setup_values or not data_values:
                 await connection.close()
                 return False
+
+            # The configuration depends on the setup, compmode selects emulation.
+            await self._read_config(setup_values)
+            self._model = self._device_config.get("name") or (
+                connection.mypv_dev or {}
+            ).get("device", "")
 
             self._init_device(setup_values, data_values)
         except MyPVConnectionError:

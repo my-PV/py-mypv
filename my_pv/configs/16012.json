@@ -66,10 +66,11 @@
     "bsttemp": {
       "max": 65,
       "min": 35,
-      "name": "Boost Temperature",
+      "name": "Boost Target Temperature",
       "type": "number",
       "unit": "°C"
     },
-    "mainmode": null
+    "mainmode": null,
+    "ww1target": null
   }
 }
