@@ -32,10 +32,9 @@ jobs:
         with:
           python-version-file: .python-version
       - name: Set up uv
-        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          enable-cache: true
-          cache-dependency-glob: requirements*.txt
+          enable-cache: false
       - name: Install dependencies
         run: uv pip install --system -e . -r requirements.txt -r requirements_test.txt
       - name: Restore mypy cache
@@ -59,10 +58,9 @@ jobs:
         with:
           python-version-file: .python-version
       - name: Set up uv
-        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          enable-cache: true
-          cache-dependency-glob: requirements*.txt
+          enable-cache: false
       - name: Install dependencies
         run: uv pip install --system -e . -r requirements.txt -r requirements_test.txt
       - name: Register pylint problem matcher
