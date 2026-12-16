@@ -16,6 +16,9 @@ Configuration files for my-PV devices.
 
 140100 - SOL•THOR
 160124 - AC ELWA-E
+160129 - AC ELWA-E
+160140 - AC ELWA-E (Switzerland)
+160142 - AC ELWA-E (Switzerland)
 160150 - AC ELWA 2
 160151 - AC ELWA 2
 160152 - AC ELWA 2 3 kW
