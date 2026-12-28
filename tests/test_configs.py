@@ -66,6 +66,8 @@ async def test_all_files(model: str):
             assert all(
                 _SNAKE_CASE.fullmatch(v) for v in config["options"].values() if v
             )
+            values = [v for v in config["options"].values() if v]
+            assert len(values) == len(set(values))
 
 
 async def test_unknown_model():
