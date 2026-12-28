@@ -24,7 +24,7 @@ import json
 import logging
 import time
 import typing
-from typing import Any, Final
+from typing import Any, Final, cast
 from urllib.parse import urlencode, urlunsplit
 
 from aiohttp import ClientSession, ClientTimeout
@@ -241,10 +241,12 @@ class MyPVHTTPConnection(MyPVConnection):
 
         logger.debug("GET %s", auth_url)
 
+        # Check certificates, so a redirect to HTTPS (password set) raises an error
+        kwargs = self._request_kwargs()
+        kwargs["ssl"] = True
+
         try:
-            async with session.get(
-                auth_url, **(self._request_kwargs() | {"ssl": True})
-            ) as response:
+            async with session.get(auth_url, **kwargs) as response:
                 if response.status == 429:
                     logger.error(response.reason)
                     raise MyPVTooManyRequestsError(response.reason)
@@ -358,7 +360,7 @@ class MyPVHTTPConnection(MyPVConnection):
 
             response_json: dict[str, Any] = {}
             if response.content_type == "application/json":
-                response_json = json.loads(response_body)
+                response_json = cast(dict[str, Any], json.loads(response_body))
 
                 if response.status == 200:
                     return response_json
@@ -527,7 +529,7 @@ class MyPVHTTPSConnection(MyPVHTTPConnection):
 
             response_json: dict[str, Any] = {}
             if response.content_type == "application/json":
-                response_json = json.loads(response_body)
+                response_json = cast(dict[str, Any], json.loads(response_body))
 
                 if response.status == 200:
                     return response_json
