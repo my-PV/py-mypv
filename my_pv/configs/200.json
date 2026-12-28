@@ -25,17 +25,17 @@
     "upd_state": {
       "name": "Update Status",
       "options": {
-        "0": "No Update Available",
-        "1": "Update Available",
-        "2": "Downloading Manifest",
-        "3": "Downloading Firmware",
-        "4": "Downloading Files",
-        "5": "Download Failed",
+        "0": "no_update_available",
+        "1": "update_available",
+        "2": "downloading_manifest",
+        "3": "downloading_firmware",
+        "4": "downloading_files",
+        "5": "download_failed",
         "6": null,
         "7": null,
         "8": null,
         "9": null,
-        "10": "Installing Update",
+        "10": "installing_update",
         "99": null
       },
       "type": "enumeration"
@@ -45,21 +45,21 @@
     "bstmode": {
       "name": "Boost Mode",
       "options": {
-        "0": "Off",
-        "1": "On",
-        "3": "Relais"
+        "0": "off",
+        "1": "on",
+        "3": "relay"
       },
       "type": "enumeration"
     },
     "mainmode": {
       "options": {
-        "1": "Hot water 3.5kW",
-        "2": "Hot water stratify",
-        "3": "Hot water 6kW",
-        "4": "Hot water + heatpump",
-        "5": "Hot water + space heating",
-        "6": "Space heating zone 1",
-        "7": "Hot water + PWM"
+        "1": "hot_water_3_5_kw",
+        "2": "hot_water_stratify",
+        "3": "hot_water_6_kw",
+        "4": "hot_water_heatpump",
+        "5": "hot_water_space_heating",
+        "6": "space_heating_zone_1",
+        "7": "hot_water_pwm"
       }
     },
     "rh1_target": {

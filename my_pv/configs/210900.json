@@ -45,9 +45,9 @@
     "bstmode": {
       "name": "Boost Mode",
       "options": {
-        "0": "Off",
-        "1": "On",
-        "3": "Relais"
+        "0": "off",
+        "1": "on",
+        "3": "relay"
       },
       "type": "enumeration"
     }
