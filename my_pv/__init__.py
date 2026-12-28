@@ -714,6 +714,47 @@ class MyPVDevice(ABC):
 
         return value
 
+    def get_setup_option(self, key: str) -> str | None:
+        """Gets the option value of the given enumeration setup parameter.
+
+        Throws MyPVConnectionError if the device is not connected.
+
+        Throws MyPVNotSupportedError if the given setup parameter is not
+        supported or is not an enumeration.
+        """
+        value = self.get_setup_value(key)
+        return self._get_option(self.get_setup_configuration(key), key, value)
+
+    async def set_setup_option(self, key: str, option: str) -> bool:
+        """Sets the given enumeration setup parameter by its option value.
+
+        Throws MyPVConnectionError if the device is not connected.
+
+        Throws MyPVNotSupportedError if the given setup parameter is not
+        supported or is not an enumeration.
+        """
+        if not self.connected:
+            raise MyPVConnectionError("Device not connected")
+
+        config = self.get_setup_configuration(key)
+        if not config or config.get("type") != "enumeration":
+            raise MyPVNotSupportedError(key)
+
+        for value, name in config["options"].items():
+            if name == option:
+                return await self.set_setup_value(key, value)
+        return False
+
+    @staticmethod
+    def _get_option(config: dict[str, Any] | None, key: str, value: Any) -> str | None:
+        """Gets the option value for the given value of an enumeration."""
+        if not config or config.get("type") != "enumeration":
+            raise MyPVNotSupportedError(key)
+        if value is None:
+            return None
+        options: dict[str, str] = config["options"]
+        return options.get(str(value))
+
     def supports_data(self, key: str) -> bool:
         """Returns True when  the given data key is supported by the device."""
         if key not in self._data_values:
@@ -800,6 +841,17 @@ class MyPVDevice(ABC):
             raise MyPVNotSupportedError(key)
 
         return self._get_data_value(key)
+
+    def get_data_option(self, key: str) -> str | None:
+        """Gets the option value of the given enumeration data key.
+
+        Throws MyPVConnectionError if the device is not connected.
+
+        Throws MyPVNotSupportedError if the given data key is not supported
+        or is not an enumeration.
+        """
+        value = self.get_data_value(key)
+        return self._get_option(self.get_data_configuration(key), key, value)
 
     async def set_setup_value(self, key: str, value: Any) -> bool:
         """Sets the value of the given setup parameter."""
