@@ -4,6 +4,9 @@ name: Run Python tests
 on:
   push:
   pull_request:
+  schedule:
+    # Weekly, to catch changes in dependencies that aren't pinned
+    - cron: "0 0 * * 1"
 
 # Permissions for default token (secrets.GITHUB_TOKEN)
 permissions:
