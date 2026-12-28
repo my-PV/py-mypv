@@ -42,7 +42,6 @@
       "type": "enumeration"
     },
     "tempchip": {
-      "advanced": true,
       "name": "Device Temperature",
       "type": "number",
       "unit": "°C"
