@@ -61,9 +61,8 @@ async def test_all_files(model: str):
         assert config["type"] in ("boolean", "number", "string", "enumeration")
         if config["type"] == "number":
             assert "min" in config or "max" in config
-        if config["type"] in ("enum"):
-            assert config["options"]
         if config["type"] == "enumeration":
+            assert config["options"]
             assert all(
                 _SNAKE_CASE.fullmatch(v) for v in config["options"].values() if v
             )

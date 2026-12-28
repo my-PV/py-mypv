@@ -52,6 +52,8 @@
       "type": "enumeration"
     },
     "mainmode": {
+      "advanced": true,
+      "name": "Main Mode",
       "options": {
         "1": "hot_water_3_5_kw",
         "2": "hot_water_stratify",
@@ -60,7 +62,8 @@
         "5": "hot_water_space_heating",
         "6": "space_heating_zone_1",
         "7": "hot_water_pwm"
-      }
+      },
+      "type": "enumeration"
     },
     "rh1_target": {
       "divider": 10,
