@@ -16,6 +16,7 @@
 Tests the configuration file functions."""
 
 import importlib.resources
+import re
 
 import pytest
 
@@ -28,6 +29,9 @@ MODELS = tuple(
     for name in CONFIG_FILES
     if len(name.removesuffix(".json")) == 6 and name.removesuffix(".json") != "000000"
 )
+
+
+_SNAKE_CASE = re.compile(r"[a-z0-9]+(_[a-z0-9]+)*")
 
 
 @pytest.mark.parametrize(
@@ -48,6 +52,10 @@ async def test_all_files(model: str):
     data_config = device_config["data"]
     for config in data_config.values():
         assert config["type"] in ("boolean", "number", "string", "enumeration")
+        if config["type"] == "enumeration":
+            assert all(
+                _SNAKE_CASE.fullmatch(v) for v in config["options"].values() if v
+            )
     setup_config = device_config["setup"]
     for config in setup_config.values():
         assert config["type"] in ("boolean", "number", "string", "enumeration")
@@ -55,6 +63,10 @@ async def test_all_files(model: str):
             assert "min" in config or "max" in config
         if config["type"] in ("enum"):
             assert config["options"]
+        if config["type"] == "enumeration":
+            assert all(
+                _SNAKE_CASE.fullmatch(v) for v in config["options"].values() if v
+            )
 
 
 async def test_unknown_model():
@@ -125,8 +137,8 @@ async def test_ac_elwa_e():
     assert "command" not in device_config["data"]["boostactive"]
     assert "compmode" not in device_config["setup"]
     assert "mainmode" not in device_config["setup"]
-    assert device_config["data"]["status"]["options"]["3"] == "Standby"
+    assert device_config["data"]["status"]["options"]["3"] == "standby"
     assert device_config["setup"]["bstmode"]["options"] == {
-        "0": "Off",
-        "2": "Offline active",
+        "0": "off",
+        "2": "offline_active",
     }

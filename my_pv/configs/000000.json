@@ -50,9 +50,9 @@
     "cur_eth_mode": {
       "name": "Network Mode",
       "options": {
-        "0": "LAN",
-        "1": "WLAN",
-        "2": "AP"
+        "0": "lan",
+        "1": "wlan",
+        "2": "ap"
       },
       "type": "enumeration"
     },
@@ -102,13 +102,13 @@
     "screen_mode_flag": {
       "name": "Device Status",
       "options": {
-        "0": "Standby",
-        "1": "Heat",
-        "2": "Boost",
-        "3": "Heating finished",
-        "4": "No connection / Disabled",
-        "5": "Error",
-        "6": "Block active"
+        "0": "standby",
+        "1": "heat",
+        "2": "boost",
+        "3": "heating_finished",
+        "4": "no_connection_disabled",
+        "5": "error",
+        "6": "block_active"
       },
       "type": "enumeration"
     },
@@ -160,18 +160,18 @@
     "upd_state": {
       "name": "Update Status",
       "options": {
-        "0": "No Update Available",
-        "1": "Update Available",
-        "2": "Downloading Update",
-        "3": "Downloading Update",
-        "4": "Downloading Update",
-        "5": "Downloading Update",
-        "6": "Downloading Update",
-        "7": "Downloading Update",
-        "8": "Downloading Update",
-        "9": "Downloading Update",
-        "10": "Update Downloaded",
-        "99": "Update Failed"
+        "0": "no_update_available",
+        "1": "update_available",
+        "2": "downloading_update",
+        "3": "downloading_update",
+        "4": "downloading_update",
+        "5": "downloading_update",
+        "6": "downloading_update",
+        "7": "downloading_update",
+        "8": "downloading_update",
+        "9": "downloading_update",
+        "10": "update_downloaded",
+        "99": "update_failed"
       },
       "type": "enumeration"
     },
@@ -221,11 +221,11 @@
     "wifi_signal": {
       "name": "Wi-Fi Signal Strength",
       "options": {
-        "0": "Bad",
-        "1": "Bad",
-        "2": "Ok",
-        "3": "Good",
-        "4": "Strong"
+        "0": "very_bad",
+        "1": "bad",
+        "2": "ok",
+        "3": "good",
+        "4": "strong"
       },
       "type": "enumeration"
     },

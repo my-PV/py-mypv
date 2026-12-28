@@ -4,10 +4,10 @@
     "bstmode": {
       "name": "Boost Mode",
       "options": {
-        "0": "Off",
-        "1": "On",
-        "4": "SELV-Relais",
-        "5": "AUX-Relais"
+        "0": "off",
+        "1": "on",
+        "4": "selv_relay",
+        "5": "aux_relay"
       },
       "type": "enumeration"
     }
