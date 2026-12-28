@@ -376,12 +376,6 @@
       "readonly": true,
       "type": "string"
     },
-    "mainmode": {
-      "advanced": true,
-      "name": "Main Mode",
-      "options": {},
-      "type": "enumeration"
-    },
     "maxpwr": {
       "max": 100,
       "min": 17,

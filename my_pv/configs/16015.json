@@ -19,11 +19,14 @@
       "type": "enumeration"
     },
     "mainmode": {
+      "advanced": true,
       "firmware": ">=e0001000",
+      "name": "Main Mode",
       "options": {
         "1": "hot_water_3_5_kw",
         "3": "hot_water_3_5_3_kw"
-      }
+      },
+      "type": "enumeration"
     }
   }
 }
