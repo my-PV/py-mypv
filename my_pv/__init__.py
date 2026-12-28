@@ -1087,6 +1087,10 @@ class MyPVLocalDevice(MyPVDevice):
                 if connection.mypv_dev:
                     self._serial_number = connection.mypv_dev["sn"]
                     self._firmware_version = connection.mypv_dev.get("fwversion")
+                    await self._read_config()
+                    self._model = self._device_config.get(
+                        "name", connection.mypv_dev.get("device", "")
+                    )
             except MyPVDeviceNotSupportedError:
                 await connection.close()
                 raise
@@ -1101,10 +1105,6 @@ class MyPVLocalDevice(MyPVDevice):
 
             # The configuration depends on the setup, compmode selects emulation.
             await self._read_config(setup_values)
-            self._model = self._device_config.get("name") or (
-                connection.mypv_dev or {}
-            ).get("device", "")
-
             self._init_device(setup_values, data_values)
         except MyPVConnectionError:
             await connection.close()
